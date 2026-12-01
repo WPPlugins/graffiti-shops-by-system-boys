@@ -1,0 +1,615 @@
+.variations {
+	display: none !important;
+}
+
+.single_variation_wrap {
+	display: none !important;
+}
+
+/*
+ * --sapp-* : variables de presentación del módulo "Estilos de
+ * variaciones" (includes/modules/appearance/, ver SAPP_Plugin) - sin
+ * ajustes guardados, los valores por defecto de cada var() de aquí abajo
+ * reproducen el aspecto de siempre, cero cambios visuales hasta que el
+ * admin guarde algo en GraffShops → Estilos.
+ */
+.variation-row {
+	font-family: var(--sapp-font-family, inherit);
+	font-size: calc(1em * var(--sapp-scale, 1));
+	/*
+	 * Los dos modos ("Orden": horizontal/vertical) usan SIEMPRE CSS Grid -
+	 * se probó primero con el layout multi-columna de CSS (column-count)
+	 * para el modo vertical, pero resultó poco fiable entre navegadores
+	 * (la rejilla llegaba a desaparecer del todo con 4 columnas). Grid es
+	 * más predecible: --sapp-auto-flow solo cambia el ORDEN en que se
+	 * colocan los elementos ("row" = fila a fila, de siempre; "column" =
+	 * columna a columna) dentro de la misma rejilla de
+	 * grid-template-columns. --sapp-grid-rows fija cuántas filas tiene la
+	 * rejilla (necesario para que Grid sepa cuándo saltar a la siguiente
+	 * columna en modo vertical); en modo horizontal vale "none" y Grid
+	 * añade filas automáticamente según hagan falta, como siempre.
+	 */
+	display: grid;
+	grid-auto-flow: var(--sapp-auto-flow, row);
+	grid-template-columns: repeat(var(--sapp-columns, 1), 1fr);
+	grid-template-rows: var(--sapp-grid-rows, none);
+	gap: var(--sapp-gap, 8px);
+}
+
+.variation-line {
+	/*
+	 * calc(100% - la sombra), no 100% a secas: muchos temas ponen
+	 * overflow-x:hidden en algún ancestro (para evitar scroll horizontal
+	 * accidental) que recorta en seco cualquier cosa que se pinte fuera del
+	 * 100% del ancho - y box-shadow se pinta FUERA de la caja, no cuenta
+	 * para el layout. Con la fila ocupando el 100% exacto de su columna, el
+	 * lado derecho de la sombra caía justo en ese límite y se cortaba
+	 * (encontrado por un cliente con el desenfoque de sombra alto). Se
+	 * reserva justo el hueco que ocupa la sombra configurada
+	 * (--sapp-shadow-reach, calculado en SAPP_Plugin::generate_css() a
+	 * partir del mismo ajuste "Sombra" de GraffShops → Estilos que fija
+	 * --sapp-shadow) en vez de un porcentaje fijo (99%): un pellizco
+	 * arbitrario no escala con el desenfoque configurable (hasta 10px) ni
+	 * con el ancho real de la columna en cada breakpoint.
+	 */
+	max-width: calc(100% - var(--sapp-shadow-reach, 4px));
+	/*
+	 * Sin esto, un elemento de grid tiene por defecto un ancho mínimo
+	 * automático igual al ancho de su contenido (aquí, el texto de stock +
+	 * los botones, que no se encogen) - si ese mínimo es mayor que el hueco
+	 * real de la columna (1fr), Grid no deja que la columna se encoja más
+	 * allá y toda la rejilla acaba más ancha que su contenedor, cortándose
+	 * en temas con columna de producto más estrecha (ej. Storefront con
+	 * sidebar) al elegir 3 o 4 columnas. Con min-width:0 la columna sí
+	 * puede encogerse hasta el ancho real disponible.
+	 */
+	min-width: 0;
+	display: -ms-flexbox;
+	display: flex;
+	-ms-flex-align: center;
+	align-items: center;
+	-ms-flex-pack: justify;
+	justify-content: space-between;
+	-ms-flex-wrap: nowrap;
+	flex-wrap: nowrap;
+	gap: 10px;
+	padding: 3px 5px 3px 15px;
+	border-radius: var(--sapp-border-radius, 5px);
+	box-shadow: var(--sapp-shadow, 1px 1px 2px gray);
+}
+
+.variation-line-label {
+	-ms-flex: 1 1 auto;
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-align: left;
+	color: white;
+	font-weight: 500;
+}
+
+.variation-line.variation-col-light .variation-line-label {
+	color: rgba(0, 0, 0, 0.8);
+}
+
+.variation-line-stock {
+	-ms-flex: 0 1 auto;
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	text-align: center;
+	white-space: nowrap;
+	color: white;
+	font-size: 90%;
+}
+
+.variation-line.variation-col-light .variation-line-stock {
+	color: rgba(0, 0, 0, 0.8);
+}
+
+.variation-line-stock .stock-text-short {
+	display: none;
+}
+
+@media (max-width: 576px) {
+	.variation-row {
+		/* Siempre 1 columna en móvil, sea cual sea el ajuste de escritorio
+		 * guardado en GraffShops → Estilos (en cualquiera de los dos
+		 * modos, horizontal o vertical). */
+		grid-template-columns: 1fr !important;
+		grid-auto-flow: row !important;
+		grid-template-rows: none !important;
+	}
+
+	.variation-line {
+		gap: 6px;
+		padding: 3px 3px 3px 8px;
+	}
+
+	.variation-line-label {
+		font-size: 90%;
+	}
+
+	.variation-line-stock {
+		font-size: 75%;
+	}
+
+	.variation-line-stock .stock-text-full {
+		display: none;
+	}
+
+	.variation-line-stock .stock-text-short {
+		display: inline;
+	}
+
+	.variation-line .variation-input-group input {
+		width: 34px;
+		height: 30px;
+	}
+
+	.variation-line .variation-input-group input[type="button"] {
+		width: 26px;
+		height: 26px;
+		padding: 0;
+	}
+
+	.variation-line .variation-input-group .input-group-prepend,
+	.variation-line .variation-input-group .input-group-append {
+		padding: 2px 4px 0 4px;
+	}
+}
+
+.variation-line .variation-input-group {
+	position: relative;
+	display: -ms-flexbox;
+	display: flex;
+	-ms-flex-align: stretch;
+	align-items: stretch;
+	-ms-flex: 0 0 auto;
+	flex: 0 0 auto;
+	width: auto;
+	padding: 5px;
+}
+
+.variation-line .variation-input-group input {
+	position: relative;
+	display: block;
+	-ms-flex: 1 1 auto;
+	flex: 1 1 auto;
+	width: 50px;
+	min-width: 0;
+	margin-bottom: 0;
+	height: 36px;
+}
+
+.variation-line .variation-input-group input[type="text"] {
+	text-align: center;
+}
+
+.variation-line .variation-input-group .input-group-prepend {
+	display: -ms-flexbox;
+	display: flex;
+	padding: 3px 8px 0px 8px;
+}
+
+.variation-line .variation-input-group .input-group-append {
+	display: -ms-flexbox;
+	display: flex;
+	padding: 3px 0px 0px 8px;
+}
+
+.variation-line .variation-input-group input[type="button"] {
+	background-color: transparent;
+	border: 1px solid white;
+	color: white;
+	-webkit-border-radius: 50%;
+	-moz-border-radius: 50%;
+	border-radius: 50%;
+	width: 30px;
+	height: 30px;
+	padding: 2px;
+}
+
+.variation-line.variation-col-light .variation-input-group input[type="button"] {
+	border-color: rgba(0, 0, 0, 0.8);
+	color: rgba(0, 0, 0, 0.8);
+}
+
+/*
+ * Variantes de botones +/- del módulo "Estilos de variaciones"
+ * (includes/modules/appearance/, ver SAPP_Plugin::BUTTON_STYLES). El estilo
+ * "classic" de arriba es el de siempre y no necesita ninguna clase - estas
+ * tres son alternativas nuevas, activadas poniendo `sapp-btn-{clave}` en
+ * cualquier ancestro de .variation-input-group (SAPP_Plugin::get_button_style_class()
+ * la añade en #matrix_form en la tienda real y en #sapp-preview en la vista
+ * previa de admin) - por eso los selectores de aquí abajo no van atados a
+ * ningún id concreto, valen para los dos sitios por igual.
+ */
+
+/* Píldora: los dos botones y la cantidad comparten un único fondo redondeado. */
+.sapp-btn-pill .variation-input-group {
+	align-items: center;
+	gap: 0;
+	margin: 5px 0;
+	padding: 3px;
+	background: rgba(255, 255, 255, 0.22);
+	border-radius: 999px;
+}
+
+.sapp-btn-pill .variation-line.variation-col-light .variation-input-group {
+	background: rgba(0, 0, 0, 0.12);
+}
+
+.sapp-btn-pill .variation-input-group .input-group-prepend,
+.sapp-btn-pill .variation-input-group .input-group-append {
+	padding: 0;
+}
+
+.sapp-btn-pill .variation-input-group input[type="button"] {
+	background: transparent;
+	border: none;
+	border-radius: 50%;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	color: white;
+	font-weight: 700;
+}
+
+.sapp-btn-pill .variation-line.variation-col-light .variation-input-group input[type="button"] {
+	color: rgba(0, 0, 0, 0.8);
+}
+
+.sapp-btn-pill .variation-input-group input[type="text"] {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	outline: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	width: 40px;
+	height: 24px;
+	/* line-height igual al height y -webkit-text-fill-color explícito:
+	 * Safari de iOS, al quitar el aspecto nativo de un input con
+	 * -webkit-appearance:none, puede acabar pintando el texto fuera de la
+	 * caja visible (aunque el color sea correcto) si no se fija también un
+	 * line-height igual a la altura real - bug real reportado por un
+	 * cliente en modo píldora (solo veía el +/-, no la cifra), el botón no
+	 * tiene el mismo problema porque no lleva -webkit-appearance:none. */
+	line-height: 24px;
+	text-align: center;
+	color: white;
+	-webkit-text-fill-color: currentColor;
+	opacity: 1;
+	font-weight: 600;
+}
+
+.sapp-btn-pill .variation-line.variation-col-light .variation-input-group input[type="text"] {
+	color: rgba(0, 0, 0, 0.8);
+}
+
+/* Cuadrado: como el clásico, pero botones planos con esquina redondeada (reutiliza el ajuste global de "Borde redondeado") en vez de círculo con borde. */
+.sapp-btn-square .variation-input-group input[type="button"] {
+	background: rgba(255, 255, 255, 0.22);
+	border: none;
+	border-radius: var(--sapp-border-radius, 5px);
+	color: white;
+	width: 28px;
+	height: 28px;
+}
+
+.sapp-btn-square .variation-line.variation-col-light .variation-input-group input[type="button"] {
+	background: rgba(0, 0, 0, 0.12);
+	color: rgba(0, 0, 0, 0.8);
+}
+
+.sapp-btn-square .variation-input-group input[type="text"] {
+	background: rgba(255, 255, 255, 0.22);
+	border: none;
+	border-radius: var(--sapp-border-radius, 5px);
+	color: white;
+	text-align: center;
+}
+
+.sapp-btn-square .variation-line.variation-col-light .variation-input-group input[type="text"] {
+	background: rgba(0, 0, 0, 0.12);
+	color: rgba(0, 0, 0, 0.8);
+}
+
+/*
+ * Minimalista: sin fondo ni borde, solo el signo +/- y la cifra. Hace
+ * falta sobrescribir el contenedor y el padding de prepend/append (que
+ * por defecto vienen pensados para los botones circulares del estilo
+ * Clásico, con padding asimétrico arriba/abajo) - si no, el +/- y la
+ * cifra quedan descentrados verticalmente entre sí (mismo criterio que ya
+ * usa Píldora más arriba).
+ */
+.sapp-btn-minimal .variation-input-group {
+	align-items: center;
+}
+
+.sapp-btn-minimal .variation-input-group .input-group-prepend,
+.sapp-btn-minimal .variation-input-group .input-group-append {
+	padding: 0 6px;
+	/* No basta con el align-items:center de arriba: estos div son a su vez
+	 * su propio contenedor flex (ver la regla base .input-group-prepend/
+	 * .input-group-append), y sin fijar aquí también align-items/
+	 * justify-content, el botón que envuelven puede acabar estirado o
+	 * pegado a un lado dentro de ESTE nivel. */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.sapp-btn-minimal .variation-input-group input[type="button"] {
+	background: transparent;
+	border: none;
+	color: white;
+	width: 20px;
+	height: 24px;
+	font-size: 110%;
+	font-weight: 700;
+	/* El propio botón se convierte en contenedor flex para centrar el
+	 * signo +/- en su interior sin depender de line-height/métricas de
+	 * fuente, que varían entre navegadores. */
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	line-height: 1;
+	box-sizing: border-box;
+}
+
+.sapp-btn-minimal .variation-line.variation-col-light .variation-input-group input[type="button"] {
+	color: rgba(0, 0, 0, 0.8);
+}
+
+.sapp-btn-minimal .variation-input-group input[type="text"] {
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	outline: none;
+	-webkit-appearance: none;
+	-moz-appearance: none;
+	appearance: none;
+	color: white;
+	-webkit-text-fill-color: currentColor;
+	opacity: 1;
+	text-align: center;
+	width: 35px;
+	/* Mismo riesgo que el modo píldora (ver esos comentarios): sin
+	 * height/line-height explícitos, este input también puede acabar con
+	 * el texto fuera de la caja visible en Safari de iOS. box-sizing:
+	 * border-box a propósito, igual que en el botón - así los dos miden
+	 * exactamente 24px de alto pase lo que pase con el padding, sin
+	 * depender de que el tema active ese reset globalmente. */
+	height: 24px;
+	line-height: 24px;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+.sapp-btn-minimal .variation-line.variation-col-light .variation-input-group input[type="text"] {
+	color: rgba(0, 0, 0, 0.8);
+}
+
+/*
+ * Pie de página fijo ("sticky footer"): el total y el botón de añadir al
+ * carrito se quedan siempre visibles en la parte inferior de la pantalla
+ * mientras el cliente hace scroll por la rejilla de variaciones, en vez de
+ * quedar fuera de la vista al final del todo.
+ */
+.form-actions {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	z-index: 999;
+	margin-top: 0;
+	display: -ms-flexbox;
+	display: flex;
+	-ms-flex-align: center;
+	align-items: center;
+	-ms-flex-pack: justify;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 10px 20px;
+	padding: 12px 20px;
+	background-color: #fff;
+	box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.form-actions .single_add_to_cart_button {
+	float: right !important;
+}
+
+/*
+ * Hueco al final de la rejilla para que el pie fijo no tape la última fila
+ * de variaciones al hacer scroll hasta abajo del todo.
+ */
+div#matrix_form {
+	padding-bottom: 90px;
+}
+
+@media (max-width: 576px) {
+	.form-actions {
+		padding: 10px 12px;
+		gap: 8px 12px;
+	}
+
+	/*
+	 * En pantallas estrechas, el total + contador de artículos ya no caben
+	 * en la misma línea que el botón sin apretar demasiado el texto. En vez
+	 * de dejar que el botón salte de línea de cualquier manera (a la
+	 * izquierda, con el hueco vacío de "justify-content:space-between" a su
+	 * lado), se fuerza a que ocupe él solo la línea de abajo entera - texto
+	 * centrado y área de toque más grande, sin perder ni un dato de los de
+	 * arriba.
+	 */
+	.form-actions #sbbv-submit-button,
+	.form-actions .single_add_to_cart_button {
+		flex: 1 1 100%;
+		text-align: center;
+	}
+
+	div#matrix_form {
+		padding-bottom: 110px;
+	}
+}
+
+.sbbv-cart-total {
+	font-weight: bold;
+	font-size: 110%;
+}
+
+/*
+ * Ocupa el espacio que quede libre entre el total y el botón, y centra su
+ * texto dentro de ese hueco - queda centrado de verdad en la barra
+ * independientemente de lo anchos que sean el total y el botón a cada lado.
+ */
+.sbbv-items-counter {
+	flex: 1 1 auto;
+	text-align: center;
+	font-size: 90%;
+	color: #555;
+}
+
+form.is_bulk.variations_form, div#matrix_form {
+	display:block;
+	margin-bottom: 30px;
+}
+
+#matrix_form_table, #matrix_form_table thead tr th, #matrix_form_table tbody tr td {
+	margin: 0;
+	padding: 0;
+	border: none;
+	font-size: 100%;
+	vertical-align: baseline;
+	border-radius: 0px;
+	background:none;
+
+}
+
+#matrix_form_table {
+	border-collapse: separate;
+	border-left: 1px solid #C4C4C4;
+	border-top: 1px solid #C4C4C4;
+	clear: both;
+	float: none;
+	max-width: 100%;
+	overflow: hidden;
+	width: 100%;
+}
+
+#matrix_form_table tbody tr td {
+	border-top: 1px solid #C4C4C4;
+	border-right: 1px solid #C4C4C4; 
+	border-bottom: none;
+	border-left:none;
+}
+
+#matrix_form_table tbody tr td.active {
+	background-color: #fff;
+	border-top: none !important;
+}
+
+#matrix_form_table tbody tr {
+	background-color: #fafafa;
+}
+
+#matrix_form_table tbody tr.alt {
+	background-color: #f5f5f5;
+}
+
+#matrix_form_table tr.info-row {
+	background-color: #fff;
+}
+
+#matrix_form_table thead tr th {
+	background-color: #C4C4C4;
+	font-weight: bold;
+	padding:10px;
+	text-shadow: none;
+	border-right: 1px solid #efefef;  
+	border-top: none;
+	border-left: none;
+}
+
+#matrix_form_table th, #matrix_form_table td {
+	text-align: center;
+}
+
+#matrix_form_table tfoot tr td {
+	border-top: 1px solid #C4C4C4;
+	text-align: right;
+	padding: 15px;
+}
+
+#matrix_form_table input {
+	width:55%;
+	border:1px solid #C4C4C4;
+	margin:0px;
+}
+
+#matrix_form_table td.row-label {
+	background-color:whitesmoke;
+	font-weight: bold;
+	padding:10px;
+}
+
+.qty_input_info {
+	margin:25px;
+}
+
+#matrix_form_table .qty_input_info .images {
+	width:50px;
+	height:50px;
+	float:left;
+	margin-right: 25px;
+}
+
+#matrix_form_table .qty_input_info .images img {
+	max-width: 50px;
+	max-height: 50px;
+}
+
+.qty_input_info .summary {
+	float:left !important;
+	text-align: left;
+	margin-bottom:0px !important;
+}
+
+.qty_input_info .summary .product_title {
+	font-weight: bold;
+	margin-bottom:0px;
+}
+
+.qty_input_info .summary ul {
+	list-style: none;
+}
+
+
+#wholesale_form input.error { border: 1px solid red; }
+
+div.message{
+	background: transparent url(../images/msg_arrow.gif) no-repeat scroll left center;
+	padding-left: 7px;
+}
+
+div.error{
+	background-color:#F3E6E6;
+	border-color: #924949;
+	border-style: solid solid solid none;
+	border-width: 2px;
+	padding: 5px;
+}
+
+.input-out-of-stock {
+	display: inline-block;
+	text-transform: uppercase;
+	font-weight: bold;
+}

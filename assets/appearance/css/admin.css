@@ -1,0 +1,28 @@
+#sapp-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px 32px;
+	margin-bottom: 10px;
+}
+
+.sapp-field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.sapp-field label {
+	font-weight: 600;
+}
+
+#sapp-preview {
+	border-radius: 4px;
+}
+
+#sapp-scale-output,
+#sapp-radius-output {
+	display: inline-block;
+	min-width: 42px;
+	font-weight: 600;
+}
